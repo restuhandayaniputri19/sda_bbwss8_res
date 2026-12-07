@@ -34,7 +34,8 @@ export default function AdminDetailPengaduanMasyarakat() {
   const fileUrl = (filePath) => {
     if (!filePath) return "";
     if (/^https?:\/\//i.test(filePath)) return filePath;
-    return `${import.meta.env.VITE_API_URL || ""}${filePath.startsWith("/") ? "" : "/"}${filePath}`;
+    const cleanPath = filePath.startsWith("/") ? filePath : `/${filePath}`;
+    return `/balai/bbwssumatera8/api${cleanPath}`;
   };
 
   const saveStatus = async () => {

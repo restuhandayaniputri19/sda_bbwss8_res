@@ -28,9 +28,8 @@ const getFileUrl = (filePath) => {
   if (filePath.startsWith("http://") || filePath.startsWith("https://")) {
     return filePath;
   }
-  const baseUrl = import.meta.env.VITE_API_URL || "";
   const cleanPath = filePath.startsWith("/") ? filePath : `/${filePath}`;
-  return `${baseUrl}${cleanPath}`;
+  return `/balai/bbwssumatera8/api${cleanPath}`;
 };
 
 const PermintaanDataPage = () => {
