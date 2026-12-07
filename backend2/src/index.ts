@@ -24,6 +24,7 @@ import polarencanaRoute from './routes/polarencana';
 import rpsdaRoute from './routes/rpsda';
 import dipaRoute from './routes/dipa';
 import layananTerpaduRoute from './routes/layananterpadu';
+import applicationRoute, { initializeApplications } from './routes/application';
 
 import { swaggerUI } from '@hono/swagger-ui';
 import openApiSpec from './openapi.json';
@@ -34,6 +35,15 @@ import { fetchPrakiraanBmkg } from './routes/prakiraan';
 
 const app = new Hono();
 const api = new Hono().basePath(API_BASE_PATH);
+
+(async () => {
+  try {
+    await initializeApplications();
+    console.log('[BOOTUP] Data aplikasi siap!');
+  } catch (err) {
+    console.error('[BOOTUP ERROR] Gagal mempersiapkan data aplikasi:', err);
+  }
+})();
 
 (async () => {
   try {
@@ -121,6 +131,7 @@ api.route('/pola-rencana', polarencanaRoute);
 api.route('/rpsda', rpsdaRoute);
 api.route('/dipa', dipaRoute);
 api.route('/layanan-terpadu', layananTerpaduRoute);
+api.route('/application', applicationRoute);
 api.get('/', (c) => c.text('Hono Backend API is Active!'));
 
 // Custom 404 Handler (Menangani endpoint yang tidak terdaftar)

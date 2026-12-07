@@ -48,6 +48,10 @@ const LayoutAdmin = () => {
       label: "Layanan Terpadu",
     },
     {
+      path: "/admin/application",
+      label: "Application",
+    },
+    {
       path: "/admin/pola-rencana",
       label: "Pola dan Rencana",
     },

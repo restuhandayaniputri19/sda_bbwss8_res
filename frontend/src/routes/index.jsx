@@ -1,4 +1,5 @@
 import Application from "../features/application";
+import ApplicationAdmin from "../features/admin/application";
 import BannerAdmin from "../features/admin/banner";
 import BeritaAdmin from "../features/admin/berita";
 import BeritaTerkini from "../features/berita";
@@ -288,6 +289,10 @@ export const router = createBrowserRouter(
             {
               path: "banner",
               element: <BannerAdmin />,
+            },
+            {
+              path: "application",
+              element: <ApplicationAdmin />,
             },
             {
               path: "infografis",

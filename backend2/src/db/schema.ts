@@ -483,3 +483,23 @@ export const layananTerpadu = sqliteTable('layanan_terpadu', {
 
 export type LayananTerpadu = typeof layananTerpadu.$inferSelect;
 export type NewLayananTerpadu = typeof layananTerpadu.$inferInsert;
+
+export const applications = sqliteTable('applications', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  title: text('title').notNull(),
+  url: text('url').notNull(),
+  platform: text('platform').notNull(),
+  description: text('description').notNull(),
+  img: text('img'),
+  isVisible: integer('is_visible', { mode: 'boolean' }).notNull().default(true),
+  displayOrder: integer('display_order').notNull().default(0),
+  createdAt: text('created_at')
+    .notNull()
+    .default(sql`(CURRENT_TIMESTAMP)`),
+  updatedAt: text('updated_at')
+    .notNull()
+    .default(sql`(CURRENT_TIMESTAMP)`),
+});
+
+export type Application = typeof applications.$inferSelect;
+export type NewApplication = typeof applications.$inferInsert;

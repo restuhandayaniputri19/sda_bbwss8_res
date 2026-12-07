@@ -1,46 +1,40 @@
-import { Globe, ExternalLink } from "lucide-react";
+import { ExternalLink, Globe } from "lucide-react";
+import { useEffect, useState } from "react";
 import bannerAplikasi from "../../assets/4_11zon.webp";
-
-const aplikasiTerkait = [
-  {
-    id: 1,
-    img: `${import.meta.env.BASE_URL}images/wrdc.png`,
-    title: "WRDC",
-    platform: "Web",
-    description:
-      "Water Resources Data Center - Pusat data sumber daya air nasional.",
-    url: "https://pdsda.sda.pu.go.id/",
-  },
-  {
-    id: 2,
-    img: `${import.meta.env.BASE_URL}images/visiting-point.png`,
-    title: "Visiting Point",
-    platform: "Web",
-    description:
-      "Sistem informasi kunjungan dan monitoring lokasi sumber daya air.",
-    url: "https://sda.pu.go.id/balai/bbwssumatera8/map/",
-  },
-  {
-    id: 3,
-    img: `${import.meta.env.BASE_URL}images/e-hidrologi.png`,
-    title: "E-Hidrologi",
-    platform: "Web",
-    description:
-      "Aplikasi pengelolaan dan monitoring data hidrologi wilayah sungai.",
-    url: "https://bbwssumateraviii.co.id",
-  },
-  {
-    id: 4,
-    img: `${import.meta.env.BASE_URL}images/smart-bim.png`,
-    title: "Smart Bim",
-    platform: "Web",
-    description:
-      "Platform digital untuk memantau, mengelola, dan mengintegrasikan data Building Information Modelling (BIM) pada proyek-proyek infrastruktur di seluruh Indonesia.",
-    url: "https://bim.pu.go.id/",
-  },
-];
+import { getApplications } from "../../services/application";
+import { API_BASE_URL } from "../../services/apiBaseUrl";
 
 const Application = () => {
+  const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let isActive = true;
+    getApplications({ publicOnly: true })
+      .then((response) => {
+        if (isActive) setApplications(response.data || []);
+      })
+      .catch((fetchError) => {
+        if (isActive) setError(fetchError.message || "Gagal memuat daftar aplikasi.");
+      })
+      .finally(() => {
+        if (isActive) setLoading(false);
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  const getImageUrl = (image) => {
+    if (!image) return "";
+    if (/^https?:\/\//i.test(image)) return image;
+    if (image.startsWith("/uploads/")) return `${API_BASE_URL}/api${image}`;
+    if (image.startsWith("/")) return `${import.meta.env.BASE_URL}${image.slice(1)}`;
+    return `${import.meta.env.BASE_URL}${image}`;
+  };
+
   return (
     <div className="bg-white min-h-screen">
       {/* Banner */}
@@ -66,8 +60,13 @@ const Application = () => {
         </div>
 
         {/* Grid Aplikasi */}
+        {loading && <p className="text-center text-gray-500">Memuat daftar aplikasi...</p>}
+        {error && <p role="alert" className="text-center text-red-600">{error}</p>}
+        {!loading && !error && applications.length === 0 && (
+          <p className="text-center text-gray-500">Belum ada aplikasi yang ditampilkan.</p>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {aplikasiTerkait.map((item) => (
+          {applications.map((item) => (
             <a
               key={item.id}
               href={item.url}
@@ -88,7 +87,7 @@ const Application = () => {
                   <div className="mb-4 flex items-center justify-center">
                     {item.img ? (
                       <img
-                        src={item.img}
+                        src={getImageUrl(item.img)}
                         alt={item.title}
                         className="max-h-24 w-auto object-contain"
                       />
