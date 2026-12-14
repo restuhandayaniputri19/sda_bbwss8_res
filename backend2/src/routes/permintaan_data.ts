@@ -189,8 +189,8 @@ app.patch('/:id/status', async (c) => {
       .where(eq(permintaanData.id, id))
       .returning();
 
-    // 2. Kirim Notifikasi WA jika status berubah dan nomor WA tersedia
-    if (existing.noWa && body.status && body.status !== existing.status) {
+    // 2. Kirim Notifikasi WA jika nomor WA tersedia (baik status berubah maupun tidak)
+    if (existing.noWa) {
       // Normalisasi nomor: hilangkan '+', ubah awalan '0' menjadi '62'
       const cleanPhone = existing.noWa
         .trim()
@@ -198,20 +198,38 @@ app.patch('/:id/status', async (c) => {
         .replace(/^0/, '62')
         .replace(/\D/g, '');
 
-      const pesanWa = [
-        `*[BBWS Sumatera VIII] Update Permohonan Data*`,
-        ``,
-        `Halo *${existing.namaLengkap}*,`,
-        `Status permohonan data Anda telah diperbarui:`,
-        `• *ID Permohonan:* #${existing.id}`,
-        `• *Jenis Data:* ${existing.jenisData}`,
-        `• *Status Baru:* *${newStatus.toUpperCase()}*`,
-        body.note ? `• *Catatan:* ${body.note}` : null,
-        ``,
-        `Terima kasih.`
-      ]
-        .filter(Boolean)
-        .join('\n');
+      const isStatusChanged = Boolean(body.status && body.status !== existing.status);
+      const currentStatus = (body.status || existing.status).toUpperCase();
+
+      const pesanWa = isStatusChanged
+        ? [
+            `*[BBWS Sumatera VIII] Update Permohonan Data*`,
+            ``,
+            `Halo *${existing.namaLengkap}*,`,
+            `Status permohonan data Anda telah diperbarui:`,
+            `• *ID Permohonan:* #${existing.id}`,
+            `• *Jenis Data:* ${existing.jenisData}`,
+            `• *Status Baru:* *${currentStatus}*`,
+            body.note ? `• *Catatan:* ${body.note}` : null,
+            ``,
+            `Terima kasih.`
+          ]
+            .filter(Boolean)
+            .join('\n')
+        : [
+            `*[BBWS Sumatera VIII] Informasi Permohonan Data*`,
+            ``,
+            `Halo *${existing.namaLengkap}*,`,
+            `Terdapat informasi/catatan baru terkait permohonan data Anda:`,
+            `• *ID Permohonan:* #${existing.id}`,
+            `• *Jenis Data:* ${existing.jenisData}`,
+            `• *Status Saat Ini:* *${currentStatus}*`,
+            body.note ? `• *Catatan:* ${body.note}` : null,
+            ``,
+            `Terima kasih.`
+          ]
+            .filter(Boolean)
+            .join('\n');
 
       try {
         const waResponse = await fetch(`${process.env.WA_GATEWAY_URL}/send`, {
@@ -227,11 +245,11 @@ app.patch('/:id/status', async (c) => {
         });
 
         const responseText = await waResponse.text();
-        console.log('Respon Server WA (Status Update):', responseText);
+        console.log('Respon Server WA (Notifikasi):', responseText);
 
         if (!waResponse.ok) {
           console.error(
-            `[WA_ERROR] Gagal mengirim notifikasi status ke user. Status: ${waResponse.status}, Detail: ${responseText}`
+            `[WA_ERROR] Gagal mengirim notifikasi ke user. Status: ${waResponse.status}, Detail: ${responseText}`
           );
         }
       } catch (waError) {
